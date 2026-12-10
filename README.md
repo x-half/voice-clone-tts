@@ -5,6 +5,9 @@ Powered by VoxCPM2 via the free public OpenBMB demo on Hugging Face Spaces.
 No API key, no local GPU, Python 3 standard library only.
 (ffmpeg is optional but recommended — see Notes.)
 
+🎧 **Demo:** [Ganyu reading Zhang Ailing's 《爱》](samples/ganyu-zhang-ailing.mp3)
+— generated with the `ganyu` preset from a single 7-second reference line.
+
 ## Give it to your Muse
 
 Send your Muse this repo's link and say: "install this skill".
