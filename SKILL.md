@@ -10,13 +10,37 @@ Turn a 3–10 second reference voice clip into a voice that can say anything.
 ## How it works
 
 `scripts/voxcpm_say.py` calls the public VoxCPM2 demo hosted by OpenBMB on
-Hugging Face Spaces (no API key, Python 3 stdlib only):
+Hugging Face Spaces (no API key, Python 3 stdlib only; ffmpeg optional):
 
 1. uploads the reference clip,
-2. submits the text for generation,
-3. downloads the resulting wav (with resume support — the file endpoint can drop mid-transfer).
+2. submits the text for generation (long text is auto-split into
+   sentence chunks, generated piece by piece and joined),
+3. downloads the audio with resume support, detects the real format
+   (the demo sometimes returns MP3 bytes for a `.wav` request) and fixes
+   it — converted via ffmpeg when available, otherwise saved with the
+   correct extension. **Always deliver the path printed after `saved:`**,
+   which may differ from `--out`.
+
+Failures retry once automatically. If the script still exits with an error,
+the free demo is likely busy or down: wait a few minutes and rerun the same
+command. Do not loop more than twice.
 
 ## Usage
+
+Preset voice packs (work out of the box):
+
+```bash
+python3 scripts/voxcpm_say.py --voice ganyu  --text "要说的话" --out /path/to/output.wav
+python3 scripts/voxcpm_say.py --voice raiden --text "要说的话" --out /path/to/output.wav
+```
+
+- `ganyu` — 甘雨 (Ganyu, Genshin Impact, CN voice)
+- `raiden` — 雷电将军 (Raiden Shogun, Genshin Impact, CN voice)
+
+Reference clips are official game voice lines from the biligame Genshin wiki,
+kept short for personal, non-commercial use.
+
+Custom voice:
 
 ```bash
 python3 scripts/voxcpm_say.py \
@@ -28,31 +52,37 @@ python3 scripts/voxcpm_say.py \
 ```
 
 - `--mode ultimate` (default): high-fidelity clone. `--prompt-text` MUST be the
-  exact transcript of the reference clip, character for character.
-- `--mode control`: style-guided generation. No prompt text needed, but the
-  timbre match is noticeably weaker. Only use when the transcript is unknown.
+  exact transcript of the reference clip, character for character. The script
+  refuses to run without it rather than silently producing a poor clone.
+- `--mode control`: style-guided generation (`--control "语气描述"`). No prompt
+  text needed, but the timbre match is noticeably weaker. Only use when the
+  transcript is unknown.
 
-## Preset voice packs
+## Writing text for the voice
 
-`voices/<name>/` holds a preset pack (`ref.wav` + `prompt.txt`). Run with
-`--voice <name>` and the pack is loaded automatically:
-
-- `ganyu` — 甘雨 (Ganyu, Genshin Impact, CN voice)
-- `raiden` — 雷电将军 (Raiden Shogun, Genshin Impact, CN voice)
-
-Reference clips are official game voice lines from the biligame Genshin wiki,
-kept short for personal, non-commercial use.
+- Punctuation is prosody: commas and full stops become pauses. Write the
+  text the way it should sound read aloud; add punctuation to run-on text.
+- Long passages are fine — chunking is automatic. One generation run takes
+  roughly 15–60 seconds depending on length and demo queue.
+- Numbers, dates and mixed English may be read unpredictably; spell them
+  out the way they should be spoken when it matters.
 
 ## Swapping in a new voice
 
 1. Put the new clip at `reference/ref.wav` (3–10 s, clean speech, no music,
    no background noise — quality of the clone is decided here).
-2. Update `reference/prompt.txt` with the clip's exact transcript.
-3. Run the same command. Nothing else changes.
+2. Replace `reference/prompt.txt` with the clip's exact transcript
+   (the shipped placeholder text is rejected by the script).
+3. Run with no `--voice`/`--ref` flags. Nothing else changes.
+
+To add a named pack instead, create `voices/<name>/ref.wav` + `prompt.txt`
+and call it with `--voice <name>`.
 
 ## Notes and limits
 
-- Depends on a free public demo: it can be slow or briefly unavailable.
-  If a run returns NO RESULT, wait a minute and retry once.
-- The generated audio is a wav; convert with ffmpeg if the target app wants mp3/ogg.
-- Only clone voices you have the right to use (your own, or with the speaker's consent).
+- Depends on a free public demo: it can be slow, queued, or briefly
+  unavailable. One automatic retry is built in.
+- The script validates inputs up front (unknown voice pack, missing clip,
+  missing transcript) and explains what to fix instead of crashing.
+- Only clone voices you have the right to use (your own, or with the
+  speaker's consent).
