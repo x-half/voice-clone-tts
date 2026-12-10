@@ -18,8 +18,8 @@ file is saved with the correct extension and the actual path is printed).
 Requires only Python 3 stdlib. ffmpeg is optional but recommended.
 Network access to huggingface.co Spaces is required.
 """
-import argparse, http.client, io, json, os, re, shutil, subprocess, sys, time
-import urllib.request, uuid, wave
+import argparse, http.client, io, json, os, re, shutil, subprocess, sys
+import tempfile, time, urllib.request, uuid, wave
 
 BASE = "https://openbmb-voxcpm-demo.hf.space"
 CHUNK_LIMIT = 120  # characters per generation chunk
@@ -175,12 +175,21 @@ def to_wav(data):
     match when joining. Without it, only already-wav data passes through.
     """
     if shutil.which("ffmpeg"):
-        p = subprocess.run(
-            ["ffmpeg", "-v", "error", "-i", "pipe:0", "-ar", "44100",
-             "-f", "wav", "pipe:1"],
-            input=data, capture_output=True)
-        if p.returncode == 0 and p.stdout[:4] == b"RIFF":
-            return p.stdout
+        # write to a temp file, not a pipe: piped wav gets placeholder
+        # 0xFFFFFFFF sizes in the header that strict players reject
+        fd, tmp = tempfile.mkstemp(suffix=".wav")
+        os.close(fd)
+        try:
+            p = subprocess.run(
+                ["ffmpeg", "-y", "-v", "error", "-i", "pipe:0", "-ar", "44100", tmp],
+                input=data, capture_output=True)
+            if p.returncode == 0:
+                with open(tmp, "rb") as f:
+                    out = f.read()
+                if out[:4] == b"RIFF":
+                    return out
+        finally:
+            os.unlink(tmp)
     return data if sniff_format(data) == "wav" else None
 
 
@@ -295,11 +304,13 @@ def main():
         data = audios[0]
         fmt = sniff_format(data)
         want = os.path.splitext(out)[1].lstrip(".").lower()
-        if want == "wav" and fmt != "wav":
+        if want == "wav":
+            # normalize through ffmpeg when present: fixes both wrong-format
+            # bytes and placeholder header sizes in streamed wavs
             converted = to_wav(data)
             if converted:
                 data = converted
-            else:
+            elif fmt != "wav":
                 out = os.path.splitext(out)[0] + "." + fmt
                 print("note: demo returned %s and ffmpeg is unavailable; "
                       "saved as %s instead." % (fmt, out), file=sys.stderr)
