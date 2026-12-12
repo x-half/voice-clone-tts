@@ -2,7 +2,7 @@
 """VoxCPM2 voice-clone TTS via the public OpenBMB Gradio demo.
 
 Usage:
-  python3 voxcpm_say.py --text "要说的话" --out out.wav --voice voice
+  python3 voxcpm_say.py --text "要说的话" --out out.wav --voice <your-pack>
   python3 voxcpm_say.py --text "要说的话" --out out.wav \
       [--ref reference/ref.wav] [--prompt-text "参考音频里说的那句话"] \
       [--mode ultimate|control] [--control "语气描述"]
@@ -228,7 +228,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--text", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--voice", default="", help="preset voice pack name under voices/<name>/")
+    ap.add_argument("--voice", default="", help="your own voice pack name under voices/<name>/ (none are bundled)")
     ap.add_argument("--ref", default="")
     ap.add_argument("--prompt-text", default="")
     ap.add_argument("--mode", choices=["ultimate", "control"], default="ultimate")
@@ -258,7 +258,7 @@ def main():
         a.prompt_text = ""  # shipped placeholder, not a real transcript
     if not os.path.isfile(a.ref):
         die("reference clip not found: %s\nPut a clean 3-10s speech clip there, "
-            "pass --ref <file>, or use a preset with --voice <name>." % a.ref)
+            "pass --ref <file>, or use your own pack with --voice <name>." % a.ref)
     if not a.ref.lower().endswith(".wav"):
         print("warning: reference clip is not .wav; convert it first if cloning fails.",
               file=sys.stderr)

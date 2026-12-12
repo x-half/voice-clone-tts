@@ -5,43 +5,37 @@ Powered by VoxCPM2 via the free public OpenBMB demo on Hugging Face Spaces.
 No API key, no local GPU, Python 3 standard library only.
 (ffmpeg is optional but recommended — see Notes.)
 
-🎧 **Demo:** [Voice reading Zhang Ailing's 《爱》](samples/voice-zhang-ailing.mp3)
-— generated with the `voice` preset from a single 7-second reference line.
+This repo ships **no voice clips and no sample audio**. It is a generic
+slot: you bring a reference clip of a voice you have the right to use
+(your own, or with the speaker's consent), drop it in, and generate.
 
 ## Give it to your Muse
 
 Send your Muse this repo's link and say: "install this skill".
 Or copy the folder into your Muse skills directory yourself.
 
-## Quick start (preset voices, works out of the box)
+## Quick start
 
-```bash
-python3 scripts/voxcpm_say.py --voice voice  --text "你好，我是音色" --out test.wav
-python3 scripts/voxcpm_say.py --voice voice --text "我是音色" --out test.wav
-```
-
-- `voice` — 音色 (Voice, game, CN voice)
-- `voice` — 音色 (Voice Shogun, game, CN voice)
-
-Reference clips are official game voice lines from the wiki game wiki,
-kept short for personal, non-commercial use.
-
-## Use your own voice
-
-Put a clean 3–10 second speech clip at `reference/ref.wav` (no music, no
-background noise — clone quality is decided here) and its exact transcript,
-character for character, in `reference/prompt.txt`. Then:
+1. Put a clean 3–10 second speech clip at `reference/ref.wav`
+   (no music, no background noise — clone quality is decided here).
+2. Put its exact transcript, character for character, in
+   `reference/prompt.txt`.
+3. Generate:
 
 ```bash
 python3 scripts/voxcpm_say.py --text "你好，这是一条测试语音" --out test.wav
 ```
 
-Or point at any clip directly:
+Or point at any clip directly, without touching the slot:
 
 ```bash
 python3 scripts/voxcpm_say.py --text "要说的话" --out test.wav \
   --ref /path/to/clip.wav --prompt-text "参考音频里一字不差的那句话"
 ```
+
+Want several voices? Make your own packs: `voices/<name>/ref.wav` plus
+`voices/<name>/prompt.txt`, then call `--voice <name>`. No packs are
+bundled — every voice in there is one you put in yourself.
 
 ## Notes
 

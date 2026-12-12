@@ -7,6 +7,11 @@ description: Clone a voice from a short reference clip and speak any text with i
 
 Turn a 3–10 second reference voice clip into a voice that can say anything.
 
+This skill ships **no voice clips and no sample audio**. It is a generic
+slot: the user supplies a reference clip of a voice they have the right to
+use (their own, or with the speaker's consent). If no clip has been
+provided yet, ask the user for one — do not fetch or invent a voice.
+
 ## How it works
 
 `scripts/voxcpm_say.py` calls the public VoxCPM2 demo hosted by OpenBMB on
@@ -27,26 +32,20 @@ command. Do not loop more than twice.
 
 ## Usage
 
-Preset voice packs (work out of the box):
+Default slot — clip at `reference/ref.wav`, exact transcript in
+`reference/prompt.txt`:
 
 ```bash
-python3 scripts/voxcpm_say.py --voice voice  --text "要说的话" --out /path/to/output.wav
-python3 scripts/voxcpm_say.py --voice voice --text "要说的话" --out /path/to/output.wav
+python3 scripts/voxcpm_say.py --text "要说的话" --out /path/to/output.wav
 ```
 
-- `voice` — 音色 (Voice, game, CN voice)
-- `voice` — 音色 (Voice Shogun, game, CN voice)
-
-Reference clips are official game voice lines from the wiki game wiki,
-kept short for personal, non-commercial use.
-
-Custom voice:
+Or point at any clip directly:
 
 ```bash
 python3 scripts/voxcpm_say.py \
   --text "要说的话" \
   --out /path/to/output.wav \
-  --ref reference/ref.wav \
+  --ref /path/to/clip.wav \
   --prompt-text "参考音频里一字不差的那句话" \
   --mode ultimate
 ```
@@ -75,8 +74,9 @@ python3 scripts/voxcpm_say.py \
    (the shipped placeholder text is rejected by the script).
 3. Run with no `--voice`/`--ref` flags. Nothing else changes.
 
-To add a named pack instead, create `voices/<name>/ref.wav` + `prompt.txt`
-and call it with `--voice <name>`.
+To keep several voices, create your own packs at
+`voices/<name>/ref.wav` + `prompt.txt` and call `--voice <name>`.
+No packs are bundled; every voice is one the user put in.
 
 ## Notes and limits
 
